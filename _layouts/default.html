@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% unless page.home %}{{ page.title | escape }} · {% endunless %}Metaphost</title>
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+<script>try{document.documentElement.classList.toggle('dark',localStorage.mode==='dark')}catch(e){}</script>
+<header>
+<nav><a class="logo" href="{{ '/' | relative_url }}">✧ Metaphost</a><a href="{{ '/' | relative_url }}">首页</a><a href="{{ '/' | relative_url }}#archive">归档</a><button id="find" aria-label="搜索文章"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button><button id="mode" aria-label="切换深浅色">☾</button></nav>
+<div class="name">Metaphost<small>✦</small></div>
+</header>
+<main>
+<aside><div class="avatar">M</div><strong>Metaphost</strong>
+<a class="stats" href="{{ '/' | relative_url }}#archive">{{ site.posts | size }} 篇文章</a>
+<a class="github" href="https://github.com/Metaphost">GitHub ↗</a></aside>
+<section>
+{% if page.home %}
+<h1 id="heading">最新文章</h1>
+<form hidden role="search"><input aria-label="搜索文章" type="search" placeholder="搜索标题或正文…" autocomplete="off"></form>
+{% for post in site.posts %}
+<article data-body="{{ post.content | strip_html | escape }}"><time>{{ post.date | date: "%Y.%m.%d" }}</time><h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2><p>{{ post.excerpt | strip_html | truncate: 120 | escape }}</p></article>
+{% endfor %}
+<div class="empty" {% if site.posts.size > 0 %}hidden{% endif %}>
+<svg viewBox="0 0 160 100" width="144" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path stroke-dasharray="4 5" d="M6 81Q78 94 52 64C34 42 22 81 71 66"/><path d="M48 42 137 12 96 80 79 57Z" fill="currentColor" opacity=".14"/><path d="M48 42 137 12 96 80 79 57ZM137 12 79 57 78 75 87 68M37 22h12m-6-6v12m78 42h12m-6-6v12"/></svg>
+<p id="message">还没有文章</p></div>
+{% else %}
+<article><h1>{{ page.title | escape }}</h1><time>{{ page.date | date: "%Y.%m.%d" }}</time>{{ content }}<a href="{{ '/' | relative_url }}">← 返回首页</a></article>
+{% endif %}
+</section></main>
+<footer>© Metaphost　·　GitHub Pages</footer>
+<script>
+const root=document.documentElement,mode=document.querySelector('#mode');
+function icon(){mode.textContent=root.classList.contains('dark')?'☀':'☾'}
+icon();mode.onclick=()=>{root.classList.toggle('dark');icon();try{localStorage.mode=root.classList.contains('dark')?'dark':'light'}catch(e){}};
+document.querySelector('#find').onclick=()=>{location.href="{{ '/' | relative_url }}#search";if(document.querySelector('input'))document.querySelector('input').focus()};
+{% if page.home %}
+const form=document.querySelector('form'),field=document.querySelector('input'),cards=[...document.querySelectorAll('article')];
+function filter(){
+const q=field.value.trim().toLowerCase();
+cards.forEach(c=>c.hidden=!(c.textContent+c.dataset.body).toLowerCase().includes(q));
+document.querySelector('.empty').hidden=cards.some(c=>!c.hidden);
+document.querySelector('#message').textContent=q?'没有找到相关文章':'还没有文章';
+}
+function render(){
+let h=location.hash;
+form.hidden=h!=='#search';field.value='';
+document.querySelector('#heading').textContent=h==='#archive'?'文章归档':form.hidden?'最新文章':'搜索文章';
+root.classList.toggle('archive',h==='#archive');filter();if(!form.hidden)field.focus()
+}
+form.onsubmit=e=>e.preventDefault();field.oninput=filter;window.onhashchange=render;render();
+{% endif %}
+</script></html>

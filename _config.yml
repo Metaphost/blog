@@ -1,0 +1,10 @@
+title: Metaphost
+baseurl: /blog
+url: https://metaphost.github.io
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: default
+exclude: [README.md]
